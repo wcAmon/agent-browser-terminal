@@ -127,4 +127,4 @@ python3 tests/e2e_browser.py                        # 真的啟動容器，使�
 - [agent-browser](https://github.com/vercel-labs/agent-browser)（Apache-2.0）：瀏覽器操作指令，建容器時下載固定版本並核對 SHA-256。
 - [pi-agent-browser-native](https://github.com/fitchmultz/pi-agent-browser-native)（MIT）：pi 的 `agent_browser` 工具，由 npm 安裝固定版本。
 - [xterm.js](https://github.com/xtermjs/xterm.js)（MIT）：放在 `abt/static/vendor/xterm/`，含授權文字。
-- `container/seccomp.json` 改自 [Playwright](https://github.com/microsoft/playwright)（Apache-2.0）的 seccomp 設定，增加了 `chroot`。
+- `container/seccomp.json` 改自 [Playwright](https://github.com/microsoft/playwright)（Apache-2.0）的 seccomp 設定，增加了 `chroot`；授權文字在 `third_party/playwright/`。
