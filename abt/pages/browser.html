@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b2923">
+  <title>瀏覽器 · {{host}}</title>
+  <link rel="stylesheet" href="/static/terminal.css">
+  <link rel="stylesheet" href="/static/browser.css">
+  <script type="module" src="/static/browser.js"></script>
+</head>
+<body class="browser-page">
+  <header class="terminal-bar"><a href="/">← {{host}}</a><a href="/files/" target="_blank" rel="noopener">截圖</a><strong>和 agent 共用的瀏覽器</strong><span id="state" role="status">連線中…</span></header>
+  <div id="tabs" class="tabs" role="tablist" aria-label="分頁"></div>
+  <form id="address" class="address">
+    <button type="button" id="back" aria-label="上一頁">←</button><button type="button" id="forward" aria-label="下一頁">→</button><button type="button" id="reload" aria-label="重新載入">↻</button>
+    <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="網址">
+    <button type="submit">前往</button><button type="button" id="keyboard" class="touch-only">鍵盤</button>
+  </form>
+  <main id="stage"><div id="view"><canvas id="screen" width="1280" height="720"></canvas>
+    <textarea id="keys" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="輸入到網頁"></textarea>
+    <ul id="options" role="listbox" hidden></ul></div></main>
+  <dialog id="page-dialog"><h2>網頁訊息</h2><p id="dialog-text"></p><input id="dialog-input" aria-label="回覆">
+    <div class="text-actions"><button id="dialog-cancel" type="button">取消</button><button id="dialog-ok" type="button">確定</button></div></dialog>
+</body>
+</html>

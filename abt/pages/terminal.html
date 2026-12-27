@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b2923">
+  <title>Terminal · {{host}}</title>
+  <link rel="stylesheet" href="/static/vendor/xterm/xterm.css">
+  <link rel="stylesheet" href="/static/terminal.css">
+  <script type="module" src="/static/terminal.js"></script>
+</head>
+<body class="terminal-page">
+  <header class="terminal-bar"><a href="/">← 清單</a><strong id="title">terminal</strong>
+    <span id="state" role="status">連線中…</span><a href="/files/" target="_blank" rel="noopener">截圖</a><button id="tools-toggle" type="button" aria-controls="tools">工具</button></header>
+  <div id="tools" class="terminal-tools">
+    <div class="tool-group"><button data-key="esc" type="button">Esc</button><button id="ctrl" type="button" aria-pressed="false">Ctrl</button><button data-key="tab" type="button">Tab</button><button data-key="left" type="button" aria-label="左">←</button><button data-key="up" type="button" aria-label="上">↑</button><button data-key="down" type="button" aria-label="下">↓</button><button data-key="right" type="button" aria-label="右">→</button></div>
+    <div class="tool-group"><button data-scroll="-1" type="button" aria-label="往上捲">捲↑</button><button data-scroll="1" type="button" aria-label="往下捲">捲↓</button></div>
+    <div class="tool-group"><button id="font-down" type="button" aria-label="縮小文字">A−</button><output id="font-size" aria-label="字級"></output><button id="font-up" type="button" aria-label="放大文字">A＋</button></div>
+    <div class="tool-group"><button id="copy" type="button" title="複製選取的文字；沒有選取時複製目前畫面">複製</button><button id="text" type="button" title="把整個終端內容打開成可以選取的文字">文字</button></div>
+  </div>
+  <div id="term"></div>
+  <form id="composer" class="composer">
+    <button id="image" type="button">圖片</button><input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+    <textarea id="message" rows="1" placeholder="輸入文字，按送出傳到終端" aria-label="要傳到終端的文字" enterkeyhint="send" autocapitalize="none" spellcheck="false"></textarea>
+    <button id="insert" type="button" title="貼到終端，不按 Enter">貼入</button><button id="enter" type="button" aria-label="按 Enter" title="在終端按 Enter">↵</button><button class="submit" type="submit" title="貼到終端並按 Enter">送出</button>
+  </form>
+  <dialog id="text-dialog"><h2>終端文字</h2><textarea id="terminal-text" readonly spellcheck="false" aria-label="終端文字"></textarea>
+    <div class="text-actions"><button id="copy-all" type="button">全部複製</button><button id="text-close" type="button">關閉</button></div></dialog>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121b1a">
+  <title>tmux terminal · {{host}}</title>
+  <link rel="stylesheet" href="/static/terminal.css">
+  <script type="module" src="/static/sessions.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><a href="/">❯ {{host}}</a>
+      <nav><a href="/browser/">瀏覽器</a><a href="/files/">截圖</a></nav></header>
+    <main>
+      <section class="intro"><h1>tmux terminal</h1>
+        <p class="lead">選一個 session 接回，或開新的。關閉分頁後，session 和裡面的程式會繼續執行。</p></section>
+      <div class="workspace">
+        <section class="sessions" aria-labelledby="sessions-title">
+          <div class="section-top"><h2 id="sessions-title">Sessions <span id="count" class="count">—</span></h2>
+            <button id="refresh" class="secondary" type="button">↻ 重新整理</button></div>
+          <p id="status" role="status" aria-live="polite">正在讀取 sessions…</p>
+          <div id="sessions" class="session-list"></div>
+          <p id="empty" class="empty" hidden>目前沒有 session，先建立一個吧。</p>
+        </section>
+        <aside class="create-panel" aria-labelledby="create-title">
+          <h2 id="create-title">新增 session</h2>
+          <form id="create-form">
+            <label for="name">名稱</label>
+            <input id="name" name="name" placeholder="例如 dev-work" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,63}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="name-help">
+            <p id="name-help" class="hint">英文字母、數字、底線或連字號，開頭須為字母或數字。</p>
+            <label for="dir">起始目錄</label>
+            <select id="dir"></select>
+            <button id="create" class="primary" type="submit">建立並開啟 ↗</button>
+            <p id="form-error" class="error" role="alert"></p>
+          </form>
+          <p class="tip">會開一般的 shell。agent（例如 <code>pi</code>）在裡面啟動，它操作的瀏覽器在上方的「瀏覽器」。</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

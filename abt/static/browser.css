@@ -1,0 +1,27 @@
+.browser-page { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #0b1110; }
+.tabs { display: flex; gap: 4px; padding: 6px 8px 0; background: #1b2923; overflow-x: auto; flex-shrink: 0; }
+.tab { display: flex; align-items: center; max-width: 240px; flex-shrink: 0; background: #22332a; border-radius: 8px 8px 0 0; font-size: 13px; color: #b9c9b5; }
+.tab.on { background: #31483a; color: #eef6e8; }
+.tab button { background: none; color: inherit; padding: 8px 10px; }
+.tab .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 60px; text-align: left; }
+.tab .close { padding: 8px 9px 8px 2px; }
+#new-tab { background: none; color: #b9c9b5; padding: 6px 12px; font-size: 16px; }
+.address { display: flex; gap: 6px; padding: 7px 8px; background: #31483a; flex-shrink: 0; }
+.address button { background: #22332a; color: #e1eed8; padding: 7px 12px; font-size: 14px; white-space: nowrap; }
+.address input { flex: 1; min-width: 0; background: #14201a; color: #e7ede5; border: 1px solid #4a6449; border-radius: 8px; padding: 7px 12px; font-size: 15px; }
+#stage { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: start center; }
+#view { position: relative; line-height: 0; }
+#screen { display: block; background: #fff; touch-action: pan-x pan-y pinch-zoom; }
+#view:focus-within #screen { outline: 2px solid #badd9d; }
+/* Holds the keyboard focus and receives IME input; it follows the last click so the IME popup appears there. */
+#keys { position: absolute; left: 0; top: 0; width: 1px; height: 1.4em; padding: 0; border: 0; opacity: .01; resize: none; font-size: 16px; line-height: 1.4; pointer-events: none; }
+#keys:focus-visible { outline: none; }
+#options { position: absolute; margin: 0; padding: 4px; list-style: none; line-height: 1.4; min-width: 160px; max-height: 320px; overflow: auto; background: #fff; color: #1f2a22; border: 1px solid #8a9a86; border-radius: 6px; box-shadow: 0 6px 24px #0006; font-size: 14px; z-index: 2; }
+#options li { padding: 7px 12px; border-radius: 4px; cursor: pointer; }
+#options li:hover, #options li[aria-selected=true] { background: #dcebcf; }
+#options li[aria-disabled=true] { color: #97a094; pointer-events: none; }
+#dialog-text { white-space: pre-wrap; line-height: 1.6; }
+#dialog-input { width: 100%; padding: 9px; }
+.touch-only { display: none; }
+@media (pointer: coarse) { .touch-only { display: block; } }
+@media (max-width: 600px) { .address button { padding: 7px 9px; } .terminal-bar strong { display: none; } }

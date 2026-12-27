@@ -1,0 +1,19 @@
+#!/usr/bin/env -S python3 -B
+"""agent-browser for the agent: start the shared browser if it is not running, then run the CLI in its container.
+
+The CLI's settings (screenshot folder, idle timeout, proxy) are the container's environment, see abt/run.py.
+"""
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from abt.browser_service import ensure  # noqa: E402
+from abt.config import CONFIG, CONTAINER  # noqa: E402
+
+try:
+    ensure()
+except Exception as exc:   # shown to the model as the tool's error
+    sys.exit(f'共用瀏覽器沒有啟動：{exc}')
+command = [*CONFIG['docker'], 'exec', '-i', CONTAINER, 'agent-browser', *sys.argv[1:]]
+os.execvp(command[0], command)

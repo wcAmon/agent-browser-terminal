@@ -1,0 +1,9 @@
+{
+  "name": "agent-browser-terminal-pi",
+  "private": true,
+  "description": "pi extension: the browser shared with the owner",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] },
+  "dependencies": { "pi-agent-browser-native": "0.9.97" }
+}

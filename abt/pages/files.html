@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121b1a">
+  <title>截圖 · {{host}}</title>
+  <link rel="stylesheet" href="/static/terminal.css">
+  <link rel="stylesheet" href="/static/files.css">
+  <script type="module" src="/static/files.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><a href="/">❯ {{host}}</a><nav><a href="/">Terminal</a><a href="/browser/">瀏覽器</a></nav></header>
+    <main>
+      <section class="intro"><h1>截圖</h1><p class="lead">agent 存下的截圖，以及你從終端頁上傳的圖片。最新的在最前面，會自動更新。</p></section>
+      <p id="status" role="status"></p>
+      <div id="files" class="files"></div>
+    </main>
+  </div>
+  <dialog id="viewer"><div class="viewer-bar"><strong id="viewer-name"></strong><button id="viewer-close" type="button">關閉</button></div><img id="viewer-image" alt=""></dialog>
+</body>
+</html>
