@@ -53,6 +53,7 @@ python3 install.py pi
 | `--https-port 9443` | tailnet 上的 HTTPS 埠 |
 | `--allow 帳號` | 允許的 Tailscale 帳號，可重複；預設是這台機器的擁有者。使用 tag 的機器必須指定 |
 | `--allow-device 名稱` | 另外允許的裝置（MagicDNS 名稱或 tailnet IP），例如 Linux 筆電，可重複 |
+| `--only-device 名稱` | 只准清單上的裝置連線，可重複；帳號下新增的裝置要加進來才能用。預設不限定 |
 | `--dir 路徑` | 新 session 可選的起始目錄，可重複 |
 | `--start-url 網址` | 瀏覽器第一次啟動時開的網頁，可重複 |
 | `--allow-private 主機:埠` | 瀏覽器可以連的內部網址，可重複；預設只能連公開網站 |

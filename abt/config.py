@@ -13,6 +13,7 @@ DEFAULTS = {
     'origin': 'https://localhost',      # https://<machine>.<tailnet>.ts.net:<port>
     'allow': [],                        # Tailscale logins
     'allow_device': [],                 # devices besides the logins' own macOS/iOS/Windows/Android ones
+    'only_device': [],                  # if set, just these devices may connect (names or tailnet IPs), on top of the rules above
     'dirs': {'~': str(Path.home())},    # label → start directory for new tmux sessions; the first is the default
     'start_urls': [],                   # opened when the browser profile is new
     'allow_private': [],                # "host:port" the browser may open although it is not a public address

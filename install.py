@@ -21,7 +21,7 @@ import urllib.request
 REPO = Path(__file__).resolve().parent
 UNITS = ('', '-browser', '-egress')   # web page; browser container (on demand); its filtering proxy (with the browser)
 # What install.py itself needs to remember; the server's settings are in abt/config.py.
-DEFAULTS = {'https_port': 9443, 'allow': None, 'allow_device': [], 'dir': [], 'start_url': [], 'allow_private': [],
+DEFAULTS = {'https_port': 9443, 'allow': None, 'allow_device': [], 'only_device': [], 'dir': [], 'start_url': [], 'allow_private': [],
             'lang': 'zh-TW', 'idle_seconds': 300, 'agent_start_if': ''}
 
 
@@ -224,9 +224,15 @@ def build_image(docker, image, rebuild):
 
 # ---- commands ---------------------------------------------------------------------------------
 
+def who(options):
+    if options['only_device']:
+        return '%s，只限 %s' % ('、'.join(options['allow']), '、'.join(options['only_device']))
+    return '%s 的個人裝置%s' % ('、'.join(options['allow']), ''.join('，以及 ' + d for d in options['allow_device']))
+
+
 def load_options(name):
     receipt = runtime_dir(name) / 'install.json'
-    return json.loads(receipt.read_text(encoding='utf-8')) if receipt.is_file() else None
+    return {**DEFAULTS, **json.loads(receipt.read_text(encoding='utf-8'))} if receipt.is_file() else None
 
 
 def choose_options(args, saved, owner):
@@ -259,7 +265,7 @@ def server_config(name, options, host, docker, image):
     home = str(Path.home())
     label = lambda d: '~' + d[len(home):] if d == home or d.startswith(home + '/') else d   # noqa: E731
     return {'name': name, 'origin': 'https://%s:%d' % (host, options['https_port']), 'allow': options['allow'],
-            'allow_device': options['allow_device'], 'dirs': {label(d): d for d in [home, *options['dir']]},
+            'allow_device': options['allow_device'], 'only_device': options['only_device'], 'dirs': {label(d): d for d in [home, *options['dir']]},
             'start_urls': options['start_url'], 'allow_private': options['allow_private'], 'idle_seconds': options['idle_seconds'],
             'lang': options['lang'], 'agent_start_if': options['agent_start_if'], 'docker': docker, 'image': image, 'state': str(state_dir(name))}
 
@@ -329,7 +335,7 @@ def install(args):
     origin = 'https://%s:%d' % (host, port)
     result = fetch(origin + '/api/config')
     print('\n網址：%s/' % origin)
-    print('允許：%s 的個人裝置%s' % ('、'.join(options['allow']), ''.join('，以及 ' + d for d in options['allow_device'])))
+    print('允許：%s' % who(options))
     if result == 403:
         print('服務已啟動。這台機器本身不在允許的裝置內，請從手機或電腦開啟。')
     elif result != 200:
@@ -399,7 +405,7 @@ def status(args):
     origin = 'https://%s:%d' % (host, options['https_port'])
     answer = fetch(origin + '/api/config', timeout=20)
     print('網址：%s/（%s）' % (origin, '正常' if answer in (200, 403) else '沒有回應：%s' % answer))
-    print('允許：%s 的個人裝置%s' % ('、'.join(options['allow']), ''.join('，以及 ' + d for d in options['allow_device'])))
+    print('允許：%s' % who(options))
     print('網頁服務：%s' % ('執行中' if probe(name) else '沒有回應，請看 journalctl --user -u %s' % name))
     active = run('systemctl', '--user', 'is-active', name + '-browser.service', check=False).stdout.strip()
     print('瀏覽器：%s' % {'active': '執行中', 'failed': '啟動失敗，請看 journalctl --user -u %s-browser' % name}.get(active, '未啟動（用到才開）'))
@@ -415,6 +421,7 @@ def main():
     parser.add_argument('--https-port', type=int, help='tailnet 上的 HTTPS 埠（預設 9443）')
     parser.add_argument('--allow', action='append', metavar='LOGIN', help='允許的 Tailscale 帳號，可重複；預設只有這台機器的擁有者')
     parser.add_argument('--allow-device', action='append', metavar='NAME', help='另外允許的裝置（MagicDNS 名稱或 tailnet IP），例如 Linux 筆電；可重複')
+    parser.add_argument('--only-device', action='append', metavar='NAME', help='只准這些裝置連線（MagicDNS 名稱或 tailnet IP），可重複；預設不限定')
     parser.add_argument('--dir', action='append', metavar='PATH', help='新 session 可選的起始目錄（家目錄以外），可重複')
     parser.add_argument('--start-url', action='append', metavar='URL', help='瀏覽器第一次啟動時開的網頁，可重複')
     parser.add_argument('--allow-private', action='append', metavar='HOST:PORT', help='瀏覽器可以連的內部網址，可重複；預設只能連公開網站')

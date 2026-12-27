@@ -1,5 +1,7 @@
 import { Terminal } from './vendor/xterm/xterm.mjs';
 import { FitAddon } from './vendor/xterm/addon-fit.mjs';
+import { Unicode11Addon } from './vendor/xterm/addon-unicode11.mjs';
+import { WebLinksAddon } from './vendor/xterm/addon-web-links.mjs';
 import { getConfig } from './common.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,12 +11,15 @@ document.getElementById('title').textContent = session;
 document.title = document.title.replace('Terminal', session);
 
 const term = new Terminal({
-  cursorBlink: true, fontSize: Number(localStorage.getItem('term-font')) || 14, scrollback: 5000, allowProposedApi: false,
+  cursorBlink: true, fontSize: Number(localStorage.getItem('term-font')) || 14, scrollback: 5000, allowProposedApi: true,
   fontFamily: 'ui-monospace, "SFMono-Regular", Menlo, "Noto Sans Mono CJK TC", monospace',
   theme: { background: '#2b2b2b', foreground: '#e6e6e6', cursor: '#badd9d', selectionBackground: '#2f4a37' },
 });
 const fit = new FitAddon();
 term.loadAddon(fit);
+term.loadAddon(new Unicode11Addon());   // emoji and CJK take the same width here as in tmux
+term.unicode.activeVersion = '11';
+term.loadAddon(new WebLinksAddon());
 term.open(document.getElementById('term'));
 fit.fit();
 
@@ -25,6 +30,7 @@ function setState(text, cls) {
 
 let ws = null;
 let retry = 0;
+let retryTimer = 0;
 
 async function connect() {
   let csrf;
@@ -51,8 +57,18 @@ function retryLater(why) {
   retry += 1;
   const wait = Math.min(10, retry * 2);
   setState(`${why}，${wait} 秒後重連`, 'warn');
-  setTimeout(connect, wait * 1000);
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { retryTimer = 0; connect(); }, wait * 1000);
 }
+
+// Phones drop the socket in the background: reconnect at once when the page is looked at again.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !retryTimer) return;
+  clearTimeout(retryTimer);
+  retryTimer = 0;
+  retry = 0;
+  connect();
+});
 
 function send(message) {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
@@ -74,7 +90,7 @@ term.onData((data) => {
 term.onResize(({ cols, rows }) => send({ type: 'resize', cols, rows }));
 
 const arrow = (c) => () => `\x1b${term.modes.applicationCursorKeysMode ? 'O' : '['}${c}`;
-const KEYS = { esc: () => '\x1b', tab: () => '\t', enter: () => '\r', up: arrow('A'), down: arrow('B'), right: arrow('C'), left: arrow('D') };
+const KEYS = { esc: () => '\x1b', tab: () => '\t', 'ctrl-c': () => '\x03', enter: () => '\r', up: arrow('A'), down: arrow('B'), right: arrow('C'), left: arrow('D') };
 const page = () => Math.max(1, Math.floor(term.rows / 2));
 const actions = [
   ...[...document.querySelectorAll('[data-key]')].map((b) => [b, () => send({ type: 'input', data: KEYS[b.dataset.key]() })]),

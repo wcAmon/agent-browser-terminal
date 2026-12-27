@@ -14,10 +14,10 @@ STATUS = {
 }
 
 
-def check(login, ip, devices=(), allow=('owner@example.com',)):
+def check(login, ip, devices=(), allow=('owner@example.com',), only=()):
     directory = auth.TailnetDirectory(ttl=3600, status_cmd=['false'])
     directory.load(STATUS)
-    return auth.check(directory, {'tailscale-user-login': login, 'x-forwarded-for': ip}, {'allow': list(allow), 'allow_device': list(devices)})[0]
+    return auth.check(directory, {'tailscale-user-login': login, 'x-forwarded-for': ip}, {'allow': list(allow), 'allow_device': list(devices), 'only_device': list(only)})[0]
 
 
 @pytest.mark.parametrize('ip', ['100.0.0.1', 'fd7a::1'])
@@ -33,6 +33,12 @@ def test_a_server_must_be_listed(name):
 
 def test_a_listed_device_still_needs_its_own_login():
     assert not check('friend@example.com', '100.0.0.2', devices=['server'], allow=['owner@example.com', 'friend@example.com'])
+
+
+@pytest.mark.parametrize('only,ip,ok', [(['laptop'], '100.0.0.1', True), (['100.0.0.1'], 'fd7a::1', True), (['phone'], '100.0.0.1', False),
+                                        (['server'], '100.0.0.2', False), (['tagged'], '100.0.0.4', False)])
+def test_only_listed_devices(only, ip, ok):
+    assert check('owner@example.com', ip, only=only) is ok      # it narrows the other rules, never widens them
 
 
 def test_other_logins():

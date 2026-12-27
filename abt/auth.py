@@ -5,7 +5,8 @@ replaces client-sent Tailscale-User-* and X-Forwarded-For headers with the real 
 
 An account is often logged in on servers too, so the login alone is not enough for a page that gives a shell.
 The source device must belong to that login, be untagged, and run a personal-client OS (macOS, iOS, Windows,
-Android), or be listed in `allow_device` by MagicDNS name or tailnet IP. Devices report their own OS, so this
+Android), or be listed in `allow_device` by MagicDNS name or tailnet IP. With `only_device` set, it must also
+be on that list, so a new device on the account gets in only after it is added. Devices report their own OS, so this
 does not replace tailnet ACLs.
 """
 import json
@@ -68,6 +69,10 @@ class TailnetDirectory:
         return self.peers.get(ip)
 
 
+def listed(peer, devices):
+    return bool(peer.names & {d.rstrip('.').lower() for d in devices})
+
+
 def check(directory, headers, config=CONFIG):
     """Return (allowed, reason). `headers` is a case-insensitive mapping of the request headers."""
     login = headers.get('tailscale-user-login') or ''
@@ -82,6 +87,8 @@ def check(directory, headers, config=CONFIG):
         return False, f'unknown source device {ip}'
     if peer.tagged or peer.login != login:
         return False, f'device {ip} is tagged or belongs to somebody else'
-    if peer.os in CLIENT_OS or peer.names & {d.rstrip('.').lower() for d in config['allow_device']}:
+    if config.get('only_device') and not listed(peer, config['only_device']):
+        return False, f'device {ip} is not in --only-device'
+    if peer.os in CLIENT_OS or listed(peer, config['allow_device']):
         return True, f'{ip} ({peer.os})'
     return False, f'device {ip} ({peer.os}) is not a personal device; allow it with --allow-device'
