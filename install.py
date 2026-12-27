@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -21,7 +22,7 @@ REPO = Path(__file__).resolve().parent
 UNITS = ('', '-browser', '-egress')   # web page; browser container (on demand); its filtering proxy (with the browser)
 # What install.py itself needs to remember; the server's settings are in abt/config.py.
 DEFAULTS = {'https_port': 9443, 'allow': None, 'allow_device': [], 'dir': [], 'start_url': [], 'allow_private': [],
-            'lang': 'zh-TW', 'idle_seconds': 300}
+            'lang': 'zh-TW', 'idle_seconds': 300, 'agent_start_if': ''}
 
 
 class InstallError(Exception):
@@ -243,6 +244,10 @@ def choose_options(args, saved, owner):
     for item in options['allow_private']:
         if not re.fullmatch(r'[^\s:/]+:\d{1,5}', item):
             raise InstallError('--allow-private 的格式是 主機:埠，例如 my-nas.%s:443' % 'tailnet.ts.net')
+    try:
+        shlex.split(options['agent_start_if'])
+    except ValueError:
+        raise InstallError('--agent-start-if 的引號沒有成對。')
     options['dir'] = [str(Path(d).expanduser().resolve()) for d in options['dir']]
     for directory in options['dir']:
         if not Path(directory).is_dir():
@@ -256,7 +261,7 @@ def server_config(name, options, host, docker, image):
     return {'name': name, 'origin': 'https://%s:%d' % (host, options['https_port']), 'allow': options['allow'],
             'allow_device': options['allow_device'], 'dirs': {label(d): d for d in [home, *options['dir']]},
             'start_urls': options['start_url'], 'allow_private': options['allow_private'], 'idle_seconds': options['idle_seconds'],
-            'lang': options['lang'], 'docker': docker, 'image': image, 'state': str(state_dir(name))}
+            'lang': options['lang'], 'agent_start_if': options['agent_start_if'], 'docker': docker, 'image': image, 'state': str(state_dir(name))}
 
 
 def copy_program(runtime):
@@ -415,6 +420,7 @@ def main():
     parser.add_argument('--allow-private', action='append', metavar='HOST:PORT', help='瀏覽器可以連的內部網址，可重複；預設只能連公開網站')
     parser.add_argument('--lang', help='瀏覽器的語言（預設 zh-TW）')
     parser.add_argument('--idle-seconds', type=int, help='沒人使用多久後關閉瀏覽器（預設 300 秒）')
+    parser.add_argument('--agent-start-if', metavar='COMMAND', help='agent 要啟動瀏覽器前先執行的指令，成功（結束碼 0）才准啟動；預設不限制')
     parser.add_argument('--rebuild', action='store_true', help='重建容器映像，取得新版 Chromium')
     parser.add_argument('--purge', action='store_true', help='uninstall 時一併刪除登入資料、截圖和上傳的圖片')
     parser.add_argument('--name', default='agent-browser-terminal', help='服務名稱；同機安裝第二份時使用')

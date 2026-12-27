@@ -17,6 +17,7 @@ DEFAULTS = {
     'start_urls': [],                   # opened when the browser profile is new
     'allow_private': [],                # "host:port" the browser may open although it is not a public address
     'idle_seconds': 300,
+    'agent_start_if': '',               # command that must succeed before the agent may start the browser
     'lang': 'zh-TW',
     'docker': ['docker'],
     'image': 'agent-browser-terminal',

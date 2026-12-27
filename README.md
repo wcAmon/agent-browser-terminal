@@ -57,6 +57,7 @@ python3 install.py pi
 | `--start-url 網址` | 瀏覽器第一次啟動時開的網頁，可重複 |
 | `--allow-private 主機:埠` | 瀏覽器可以連的內部網址，可重複；預設只能連公開網站 |
 | `--lang zh-TW`、`--idle-seconds 300` | 瀏覽器語言、沒人用多久後關閉 |
+| `--agent-start-if '指令'` | agent 要啟動瀏覽器前先執行的指令，結束碼是 0 才准啟動，見下方；預設不限制，給空字串可取消 |
 | `--name 名稱` | 同一台機器安裝第二份時使用 |
 
 ```sh
@@ -72,6 +73,16 @@ python3 install.py uninstall                 # 保留登入資料與截圖；加
 - **接手**：直接在頁面上點和打字。下拉選單、對話框、中文輸入法都能用。
 - **截圖**：agent 存的截圖和您從終端頁上傳的圖片都在「截圖」頁。
 - **自動暫停**：頁面放在背景 1 分鐘或 30 分鐘沒操作會暫停，點一下就恢復。
+
+### 限制 agent 何時能開瀏覽器
+
+`--agent-start-if` 適合機器有不同用途時段的情況，例如只在推論服務運作時才讓 agent 開瀏覽器：
+
+```sh
+python3 install.py install --agent-start-if 'systemctl --user is-active --quiet my-llm.service'
+```
+
+指令不成功時，agent 會收到說明（包含指令印出的文字），並請您自己打開「瀏覽器」頁。您打開頁面不受這個條件限制；瀏覽器已經開著時，agent 也可以使用。
 
 ## 安全
 

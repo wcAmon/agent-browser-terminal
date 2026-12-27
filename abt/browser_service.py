@@ -1,10 +1,11 @@
 """Start the shared browser when somebody needs it. It stops by itself when idle (container/container.mjs)."""
 import http.client
+import shlex
 import socket
 import subprocess
 import time
 
-from .config import BROWSER_DIR, BROWSER_UNIT
+from .config import BROWSER_DIR, BROWSER_UNIT, CONFIG
 
 CDP_SOCK = BROWSER_DIR / 'cdp' / 'cdp.sock'
 
@@ -22,6 +23,18 @@ def ready():
         return False
     finally:
         conn.close()
+
+
+def agent_may_start(command=None):
+    """Run the `agent_start_if` command: (True, '') if it succeeds or none is set, else (False, what it printed)."""
+    command = shlex.split(CONFIG['agent_start_if'] if command is None else command)
+    if not command:
+        return True, ''
+    try:
+        r = subprocess.run(command, capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, str(exc)
+    return r.returncode == 0, (r.stdout or r.stderr).strip()[:500]
 
 
 def ensure(timeout=30):
