@@ -128,3 +128,7 @@ python3 tests/e2e_browser.py                        # 真的啟動容器，使�
 - [pi-agent-browser-native](https://github.com/fitchmultz/pi-agent-browser-native)（MIT）：pi 的 `agent_browser` 工具，由 npm 安裝固定版本。
 - [xterm.js](https://github.com/xtermjs/xterm.js)（MIT）：放在 `abt/static/vendor/xterm/`，含授權文字。
 - `container/seccomp.json` 改自 [Playwright](https://github.com/microsoft/playwright)（Apache-2.0）的 seccomp 設定，增加了 `chroot`；授權文字在 `third_party/playwright/`。
+
+## 授權
+
+Copyright 2026 wcAmon。以 [Apache License 2.0](LICENSE) 授權；上面列出的第三方軟體依各自的授權。
