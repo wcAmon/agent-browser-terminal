@@ -56,6 +56,9 @@ def test_options(tmp_path):
     assert options()['pi_confirm'] == 'on'
     quiet = options(saved=options(pi_confirm='off'))
     assert install.server_config('x', quiet, HOST, ['docker'], 'image')['pi_confirm'] == 'off'
+    assert options()['show_port'] == 9453 and options(saved=options(show_port=0))['show_port'] == 0
+    with pytest.raises(install.InstallError):
+        options(show_port=80)
     with pytest.raises(install.InstallError):
         options(owner=None)
     with pytest.raises(install.InstallError):

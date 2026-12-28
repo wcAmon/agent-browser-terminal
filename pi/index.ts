@@ -4,22 +4,28 @@
  *   - commands run in the shared browser's container and start it on demand (bin/agent-browser);
  *   - every pi session attaches to that one browser, in its own tab; no other browser is ever launched;
  *   - policy.ts decides what needs the owner's confirmation (unless they turned that off) and what is not available;
+ *   - show_page: a page of its own on localhost for media, designs and notes (show.ts);
  *   - no /browser-auth (the owner signs in on the page /browser/) and no web search.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Type } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import agentBrowser from "pi-agent-browser-native/dist/extensions/agent-browser/index.js";
 import { asks, setAsks } from "./confirm.ts";
 import { type BrowserInput, collectNames, judge } from "./policy.ts";
+import { Board, hasSound, openTab, toPath } from "./show.ts";
 
 const HOME = join(dirname(fileURLToPath(import.meta.url)), ".."); // the installed copy, with config.json
 const CONFIG_FILE = process.env.ABT_CONFIG || join(HOME, "config.json");
 const CONFIG = JSON.parse(readFileSync(CONFIG_FILE, "utf8")) as {
 	state: string;
 	origin: string;
+	allow_private?: string[];
+	show_port?: number;
 };
+const LOCAL_PORTS = (CONFIG.allow_private ?? []).filter((item) => item.startsWith("localhost:")).map((item) => item.slice(10)); // --allow-private localhost:<port>
 const STATE = join(CONFIG.state, "browser");
 const FILES = join(STATE, "files");
 const TOOL = "agent_browser";
@@ -63,6 +69,12 @@ export default function (pi: ExtensionAPI) {
 							(confirm ? ": the owner has to confirm every click on something unknown" : "") +
 							". The browser stops when idle and starts again with the next command, still signed in; take a new snapshot then.",
 						`agent_browser: screenshots are attached to the result and stored in ${FILES}; the owner can see them at ${CONFIG.origin}/files/.`,
+						LOCAL_PORTS.length
+							? `agent_browser: it can open web servers you start on this machine, only as http://localhost:<port> and only on these ports: ${LOCAL_PORTS.join(", ")}. Every other local address is blocked. ` +
+								"Take a port that `ss -ltn` does not list, bind the server to 127.0.0.1 (never 0.0.0.0), and run it in tmux so that it keeps running, for example " +
+								`\`tmux new-session -d -s web-${LOCAL_PORTS[0]} -c <folder> 'python3 -m http.server ${LOCAL_PORTS[0]} --bind 127.0.0.1'\`. Then \`open\` it: the owner sees the page in the shared browser. ` +
+								"Tell them the tmux session name, and stop only servers you started."
+							: "agent_browser: it cannot open web servers on this machine; only public sites.",
 						"agent_browser: if a command hangs or says a dialog is open, use `dialog status`, then `dialog dismiss` (closes an alert) or `dialog accept`.",
 					],
 				});
@@ -71,6 +83,8 @@ export default function (pi: ExtensionAPI) {
 		},
 		{ env },
 	);
+
+	if (CONFIG.show_port) registerBoard(pi, new Board(join(CONFIG.state, "show"), CONFIG.show_port));
 
 	function refresh() {
 		const now = asks(CONFIG_FILE);
@@ -104,5 +118,47 @@ export default function (pi: ExtensionAPI) {
 		if (!ctx.hasUI) return { block: true, reason: `需要使用者確認，但目前不是互動模式：${verdict.what}` };
 		if (await ctx.ui.confirm("瀏覽器：要讓 pi 做這個動作嗎？", verdict.what)) return;
 		return { block: true, reason: `使用者不同意：${verdict.what}。不要換方法重試，先問使用者要怎麼做。` };
+	});
+}
+
+function registerBoard(pi: ExtensionAPI, board: Board) {
+	pi.on("session_start", () => board.start());
+	pi.on("session_shutdown", () => board.stop());
+	pi.registerTool({
+		name: "show_page",
+		label: "展示",
+		description:
+			`Show the owner something they should look at instead of read in the terminal: images, video, audio, PDF, an HTML design, or notes to discuss. ` +
+			`It becomes a page at ${board.url}, which they see in the shared browser. The files are copied. Returns the page id; pass it as \`page\` to replace that page.`,
+		promptSnippet: "Show the owner media, designs or notes on a page in the shared browser",
+		promptGuidelines: [
+			"show_page: use it for results the owner should see (pictures, video, designs) and for comparisons, plans and options you want to discuss. Short answers stay in the terminal.",
+			"show_page: for a design, write an .html file and pass it in `files`, one design per page; without `text` it fills the window. Pictures, CSS and scripts beside it that it refers to by relative path come along; for anything loaded in another way, pass the whole folder (with index.html). After changes, call show_page again with `page`; the open tab updates itself.",
+			"show_page: the owner answers in the terminal, not on the page. Give options a number or letter, and end with your question in the terminal.",
+			`show_page: to check a design yourself, open the page address it returns with agent_browser and take a screenshot. Start your own web server only when the page needs one.`,
+		],
+		parameters: Type.Object({
+			title: Type.String({ description: "Short title, in the owner's language" }),
+			text: Type.Optional(Type.String({ description: "Markdown shown above the files; HTML and inline SVG are allowed" })),
+			files: Type.Optional(Type.Array(Type.String(), { maxItems: 30, description: "Paths of files, or of folders with an index.html" })),
+			page: Type.Optional(Type.String({ description: "Id of an earlier page to replace" })),
+		}),
+		executionMode: "sequential",
+		async execute(_id, params, _signal, _onUpdate, ctx) {
+			const files = params.files ?? [];
+			if (!params.text?.trim() && !files.length) throw new Error("nothing to show: give text, files or both");
+			board.start();
+			const page = await board.put(params.title, params.text ?? "", files.map((file) => toPath(ctx.cwd, file)), params.page);
+			const lines = [`Page ${page.id}: ${board.url}p/${page.id}/`];
+			try {
+				await openTab(board, join(STATE, "cdp/cdp.sock"), join(HOME, "bin/agent-browser"));
+				lines.push(`The owner sees it at ${CONFIG.origin}/browser/ in the tab 「pi 展示」.`);
+			} catch (error) {
+				const why = error as { stderr?: string; message: string };
+				lines.push(`The page is saved, but no tab was opened: ${(why.stderr || why.message).trim()}`, `Ask the owner to open ${CONFIG.origin}/browser/ and go to ${board.url} there.`);
+			}
+			if (page.files.some(hasSound)) lines.push(`The browser page carries no sound. If the owner should hear it, copy the file to ${FILES}; they can download it at ${CONFIG.origin}/files/.`);
+			return { content: [{ type: "text", text: lines.join("\n") }], details: undefined };
+		},
 	});
 }

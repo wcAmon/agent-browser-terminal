@@ -22,7 +22,8 @@ REPO = Path(__file__).resolve().parent
 UNITS = ('', '-browser', '-egress')   # web page; browser container (on demand); its filtering proxy (with the browser)
 # What install.py itself needs to remember; the server's settings are in abt/config.py.
 DEFAULTS = {'https_port': 9443, 'allow': None, 'allow_device': [], 'only_device': [], 'dir': [], 'start_url': [], 'allow_private': [],
-            'lang': 'zh-TW', 'idle_seconds': 300, 'agent_start_if': '', 'pi_confirm': 'on'}
+            'lang': 'zh-TW', 'idle_seconds': 300, 'agent_start_if': '', 'pi_confirm': 'on',
+            'show_port': 9453}
 
 
 class InstallError(Exception):
@@ -250,6 +251,8 @@ def choose_options(args, saved, owner):
     for item in options['allow_private']:
         if not re.fullmatch(r'[^\s:/]+:\d{1,5}', item):
             raise InstallError('--allow-private 的格式是 主機:埠，例如 my-nas.%s:443' % 'tailnet.ts.net')
+    if options['show_port'] and not 1024 <= options['show_port'] <= 65535:
+        raise InstallError('--show-port 要在 1024 到 65535 之間；0 是關閉。')
     try:
         shlex.split(options['agent_start_if'])
     except ValueError:
@@ -268,6 +271,7 @@ def server_config(name, options, host, docker, image):
             'allow_device': options['allow_device'], 'only_device': options['only_device'], 'dirs': {label(d): d for d in [home, *options['dir']]},
             'start_urls': options['start_url'], 'allow_private': options['allow_private'], 'idle_seconds': options['idle_seconds'],
             'lang': options['lang'], 'agent_start_if': options['agent_start_if'], 'pi_confirm': options['pi_confirm'],
+            'show_port': options['show_port'],
             'docker': docker, 'image': image, 'state': str(state_dir(name))}
 
 
@@ -275,7 +279,7 @@ def copy_program(runtime):
     for part in ('abt', 'bin', 'container'):
         shutil.rmtree(runtime / part, ignore_errors=True)
         shutil.copytree(REPO / part, runtime / part, ignore=shutil.ignore_patterns('__pycache__'))
-    for part in ('index.ts', 'confirm.ts', 'policy.ts', 'package.json', 'package-lock.json'):
+    for part in ('index.ts', 'confirm.ts', 'policy.ts', 'show.ts', 'package.json', 'package-lock.json'):
         (runtime / 'pi').mkdir(exist_ok=True)
         shutil.copy2(REPO / 'pi' / part, runtime / 'pi' / part)
     shutil.copy2(REPO / 'requirements.txt', runtime / 'requirements.txt')
@@ -430,6 +434,7 @@ def main():
     parser.add_argument('--idle-seconds', type=int, help='沒人使用多久後關閉瀏覽器（預設 300 秒）')
     parser.add_argument('--agent-start-if', metavar='COMMAND', help='agent 要啟動瀏覽器前先執行的指令，成功（結束碼 0）才准啟動；預設不限制')
     parser.add_argument('--pi-confirm', choices=['on', 'off'], help='pi 在瀏覽器送出、刪除等動作前是否先問您（預設 on）；在 pi 裡用 /browser-confirm 隨時切換')
+    parser.add_argument('--show-port', type=int, metavar='PORT', help='pi 展示圖片、影片、設計的本機埠（預設 9453），0 是關閉')
     parser.add_argument('--rebuild', action='store_true', help='重建容器映像，取得新版 Chrome')
     parser.add_argument('--purge', action='store_true', help='uninstall 時一併刪除登入資料、截圖和上傳的圖片')
     parser.add_argument('--name', default='agent-browser-terminal', help='服務名稱；同機安裝第二份時使用')

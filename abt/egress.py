@@ -2,7 +2,8 @@
 
 The browser container runs with --network none and mounts only this socket. Allowed:
   - any host that resolves to a public IPv4 address;
-  - the exceptions in `allow_private` (install.py --allow-private host:port).
+  - the exceptions in `allow_private` (install.py --allow-private host:port);
+  - localhost:`show_port`, where pi shows media and designs (pi/show.ts).
 Everything else is refused: this machine's own services, the LAN, the tailnet, cloud metadata.
 The address that was checked is the one connected to, so DNS rebinding does not help. Stdlib only.
 """
@@ -17,6 +18,8 @@ from urllib.parse import urlsplit
 from .config import BROWSER_DIR, CONFIG
 
 ALLOW = {(host.lower(), int(port)) for host, _, port in (item.rpartition(':') for item in CONFIG['allow_private'])}
+if CONFIG['show_port']:
+    ALLOW.add(('localhost', CONFIG['show_port']))
 MAX_HEAD = 65536
 
 

@@ -17,6 +17,7 @@ DEFAULTS = {
     'dirs': {'~': str(Path.home())},    # label → start directory for new tmux sessions; the first is the default
     'start_urls': [],                   # opened when the browser profile is new
     'allow_private': [],                # "host:port" the browser may open although it is not a public address
+    'show_port': 9453,                  # pi's page for media and designs (pi/show.ts) on localhost; 0 = off
     'idle_seconds': 300,
     'agent_start_if': '',               # command that must succeed before the agent may start the browser
     'lang': 'zh-TW',
