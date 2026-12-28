@@ -1,4 +1,4 @@
-// Runs inside the browser container (--network none): starts Chromium and two forwarders.
+// Runs inside the browser container (--network none): starts Chrome and two forwarders.
 //   127.0.0.1:3128 → /net/proxy.sock   the filtering proxy on the host (abt/egress.py)
 //   /cdp/cdp.sock  → 127.0.0.1:9222    DevTools, for the /browser/ page
 // Exits after IDLE_SECONDS without a DevTools connection (neither a viewer nor the agent-browser daemon).
@@ -24,7 +24,7 @@ const profile = '/profile';
 for (const f of ['SingletonLock', 'SingletonCookie', 'SingletonSocket']) fs.rmSync(`${profile}/${f}`, { force: true });
 const firstRun = !fs.existsSync(`${profile}/Default`);
 const lang = process.env.BROWSER_LANG || 'zh-TW';
-const chrome = spawn('/usr/bin/chromium', [
+const chrome = spawn('/opt/google/chrome/chrome', [
   '--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=9222', '--window-size=1280,860',
   '--proxy-server=http://127.0.0.1:3128', '--proxy-bypass-list=<-loopback>',   // loopback goes to the proxy too, which refuses it
   '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-background-networking',

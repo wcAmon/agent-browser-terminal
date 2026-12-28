@@ -1,8 +1,13 @@
-# The shared browser: Chromium, CJK fonts and the agent-browser CLI. Runs with --network none (see run.py).
-# Rebuild with `python3 install.py install --rebuild` now and then: Debian ships Chromium security updates.
+# The shared browser: Google Chrome, CJK fonts and the agent-browser CLI. Runs with --network none (see run.py).
+# Chrome comes from Google because Debian's Chromium can lag several releases behind on security fixes.
+# Rebuild with `python3 install.py install --rebuild` regularly: nothing updates Chrome inside the image.
 FROM debian:trixie-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium nodejs fonts-noto-cjk fonts-noto-color-emoji ca-certificates curl \
+ && apt-get install -y --no-install-recommends nodejs fonts-noto-cjk fonts-noto-color-emoji ca-certificates curl \
+ && curl -fsSL -o /etc/apt/keyrings/google.asc https://dl.google.com/linux/linux_signing_key.pub \
+ && echo 'deb [signed-by=/etc/apt/keyrings/google.asc] https://dl.google.com/linux/chrome/deb/ stable main' > /etc/apt/sources.list.d/google-chrome.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends google-chrome-stable \
  && rm -rf /var/lib/apt/lists/*
 ARG AGENT_BROWSER=0.45.1
 RUN set -eu; \

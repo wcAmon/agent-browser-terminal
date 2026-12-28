@@ -10,7 +10,7 @@
 
 ## 安裝
 
-需要 Linux（systemd）、Python 3.12 以上、tmux、Docker，以及已登入的 Tailscale。已在 Ubuntu 24.04（arm64）實機安裝驗證；x86_64 有對應的設定，但還沒實測。不支援 macOS 與 rootless Docker。
+需要 Linux（systemd）、Python 3.12 以上、tmux、Docker，以及已登入的 Tailscale。已在 Ubuntu 的 arm64 與 x86_64 實機安裝驗證；瀏覽器改用 Google Chrome 之後只實測過 x86_64。不支援 macOS 與 rootless Docker。
 
 **1. 準備機器**（Ubuntu／Debian）
 
@@ -63,7 +63,7 @@ python3 install.py pi
 
 ```sh
 git pull && python3 install.py install       # 更新（用過 pi 擴充的話，再執行一次 install.py pi）
-python3 install.py install --rebuild         # 重建容器，取得新版 Chromium；建議定期執行
+python3 install.py install --rebuild         # 重建容器，取得新版 Chrome；不會自動更新，建議定期執行
 python3 install.py status
 python3 install.py uninstall                 # 保留登入資料與截圖；加 --purge 一併刪除
 ```
@@ -91,7 +91,7 @@ python3 install.py install --agent-start-if 'systemctl --user is-active --quiet 
 
 - **誰能進來**：必須是允許的 Tailscale 帳號，而且來源是該帳號自己、沒有 tag 的 macOS、iOS、Windows 或 Android 裝置。帳號往往也登入在伺服器上，這樣伺服器被入侵時不會變成跳板。作業系統由裝置自行回報，不能取代 [Tailscale ACL](https://tailscale.com/kb/1018/acls)。
 - **身分從哪來**：`tailscale serve` 會填入帳號與來源位址，並覆蓋外部送來的同名標頭。服務只聽 unix socket，放在只有安裝者能進入的目錄。另有 Origin 與 CSRF 檢查。
-- **瀏覽器的隔離**：容器沒有網路，唯一出口是過濾 proxy，只放行公開 IPv4 位址；這台機器、區網、tailnet 都連不到。容器沒有任何 capability、檔案系統唯讀，並保留 Chromium 自己的 sandbox。
+- **瀏覽器的隔離**：容器沒有網路，唯一出口是過濾 proxy，只放行公開 IPv4 位址；這台機器、區網、tailnet 都連不到。容器沒有任何 capability、檔案系統唯讀，並保留 Chrome 自己的 sandbox。
 - **確認機制的限度**：它依元素名稱判斷，用來防失手，**不是安全邊界**。名稱可能誤導，而且 agent 本來就有這台機器的 shell，技術上能繞過。執行 JavaScript、讀取 cookies、連其他瀏覽器等指令一律不開放給 agent 工具。
 - **登入資料**在 `~/.local/state/agent-browser-terminal/browser/profile`，等同您的網站帳號，請勿複製或分享。
 
@@ -101,7 +101,7 @@ python3 install.py install --agent-start-if 'systemctl --user is-active --quiet 
 手機／電腦 ──HTTPS──▶ tailscale serve :9443 ──unix socket──▶ abt.app ──▶ tmux
                       （帳號、來源位址）                        │
                                                                 ▼ DevTools（即時畫面與輸入）
-      agent（pi）──▶ pi/ 擴充（確認規則）──▶ bin/agent-browser ──▶ Chromium 容器 ──▶ abt.egress ──▶ 公開網站
+      agent（pi）──▶ pi/ 擴充（確認規則）──▶ bin/agent-browser ──▶ Chrome 容器 ──▶ abt.egress ──▶ 公開網站
 ```
 
 | 路徑 | 內容 |
@@ -126,6 +126,7 @@ python3 tests/e2e_browser.py                        # 真的啟動容器，使�
 
 - [agent-browser](https://github.com/vercel-labs/agent-browser)（Apache-2.0）：瀏覽器操作指令，建容器時下載固定版本並核對 SHA-256。
 - [pi-agent-browser-native](https://github.com/fitchmultz/pi-agent-browser-native)（MIT）：pi 的 `agent_browser` 工具，由 npm 安裝固定版本。
+- [Google Chrome](https://www.google.com/chrome/)（[Google 服務條款](https://www.google.com/chrome/terms/)，非開放原始碼）：建容器時從 Google 的套件庫安裝。
 - [xterm.js](https://github.com/xtermjs/xterm.js)（MIT）：放在 `abt/static/vendor/xterm/`，含授權文字。
 - `container/seccomp.json` 改自 [Playwright](https://github.com/microsoft/playwright)（Apache-2.0）的 seccomp 設定，增加了 `chroot`；授權文字在 `third_party/playwright/`。
 
