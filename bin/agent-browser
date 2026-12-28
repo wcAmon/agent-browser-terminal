@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from abt.browser_service import agent_may_start, ensure, ready  # noqa: E402
 from abt.config import CONFIG, CONTAINER  # noqa: E402
 
+# A shell inside tmux may lack this; without it `systemctl --user` cannot start the browser.
+os.environ.setdefault('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}')
+
 if not ready():
     allowed, reason = agent_may_start()
     if not allowed:
