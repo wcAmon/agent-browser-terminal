@@ -59,6 +59,7 @@ python3 install.py pi
 | `--allow-private 主機:埠` | 瀏覽器可以連的內部網址，可重複；預設只能連公開網站 |
 | `--lang zh-TW`、`--idle-seconds 300` | 瀏覽器語言、沒人用多久後關閉 |
 | `--agent-start-if '指令'` | agent 要啟動瀏覽器前先執行的指令，結束碼是 0 才准啟動，見下方；預設不限制，給空字串可取消 |
+| `--pi-confirm off` | pi 在瀏覽器送出、刪除、上傳等動作前不再問您，自己做完，見「安全」；預設 `on`。平常在 pi 裡用 `/browser-confirm` 切換即可 |
 | `--name 名稱` | 同一台機器安裝第二份時使用 |
 
 ```sh
@@ -93,6 +94,7 @@ python3 install.py install --agent-start-if 'systemctl --user is-active --quiet 
 - **身分從哪來**：`tailscale serve` 會填入帳號與來源位址，並覆蓋外部送來的同名標頭。服務只聽 unix socket，放在只有安裝者能進入的目錄。另有 Origin 與 CSRF 檢查。
 - **瀏覽器的隔離**：容器沒有網路，唯一出口是過濾 proxy，只放行公開 IPv4 位址；這台機器、區網、tailnet 都連不到。容器沒有任何 capability、檔案系統唯讀，並保留 Chrome 自己的 sandbox。
 - **確認機制的限度**：它依元素名稱判斷，用來防失手，**不是安全邊界**。名稱可能誤導，而且 agent 本來就有這台機器的 shell，技術上能繞過。執行 JavaScript、讀取 cookies、連其他瀏覽器等指令一律不開放給 agent 工具。
+- **關掉確認**（在 pi 輸入 `/browser-confirm off`，`on` 恢復，不加參數顯示目前設定）：立即對所有開著的 pi 生效，更新後也會保留。關掉後，pi 會用您已登入的帳號直接送出、刪除，做錯了可能無法復原；網頁裡的文字也可能誘導它做您沒要求的事。想看著它做時，請開著「瀏覽器」頁，隨時可以接手。
 - **登入資料**在 `~/.local/state/agent-browser-terminal/browser/profile`，等同您的網站帳號，請勿複製或分享。
 
 ## 架構
@@ -118,7 +120,7 @@ python3 install.py install --agent-start-if 'systemctl --user is-active --quiet 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest tests                    # 終端測試使用獨立的 tmux，不碰您的 sessions
-node --test tests/browser-policy.test.mjs           # 確認規則（Node.js 24 以上）
+node --test tests/*.test.mjs                        # 確認規則與開關（Node.js 24 以上）
 python3 tests/e2e_browser.py                        # 真的啟動容器，使用假網站與臨時資料；需要時加 DOCKER="sudo -n docker"
 ```
 

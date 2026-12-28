@@ -2,7 +2,7 @@
  * What pi may do with `agent_browser` in the browser that is logged in as the owner:
  *   allow   reading, navigating, filling in drafts
  *   ask     anything that may submit, change or delete data: buttons and links with such names, elements whose
- *           name is unknown, Enter, accepting a page dialog, uploading
+ *           name is unknown, Enter, accepting a page dialog, uploading (done without asking while confirm.ts says so)
  *   refuse  scripts, cookies, storage, credentials, network tampering, other browsers, unknown commands and flags
  *
  * Names come from the snapshots pi has seen. This catches mistakes; it is not a security boundary (names can be

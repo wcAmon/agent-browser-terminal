@@ -53,6 +53,9 @@ def test_options(tmp_path):
     saved = options(https_port=9000, allow=['a@b.c'], dir=[str(tmp_path)])
     assert options(saved=json.loads(json.dumps(saved))) == saved                     # an update keeps the choices
     assert options(saved=saved, https_port=9001)['https_port'] == 9001
+    assert options()['pi_confirm'] == 'on'
+    quiet = options(saved=options(pi_confirm='off'))
+    assert install.server_config('x', quiet, HOST, ['docker'], 'image')['pi_confirm'] == 'off'
     with pytest.raises(install.InstallError):
         options(owner=None)
     with pytest.raises(install.InstallError):
